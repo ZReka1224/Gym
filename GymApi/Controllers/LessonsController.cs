@@ -1,4 +1,5 @@
-﻿using GymApi.DTOs;
+﻿using GymApi.Models;
+using GymApi.Models.DTOs;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 

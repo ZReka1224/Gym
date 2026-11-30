@@ -1,7 +1,7 @@
 ﻿using MySqlX.XDevAPI;
 using System.Text.Json.Serialization;
 
-namespace GymApi
+namespace GymApi.Models
 {
     public class Member
     {
