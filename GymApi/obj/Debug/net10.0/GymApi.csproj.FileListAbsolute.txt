@@ -1,0 +1,9 @@
+C:\Users\zelenkar\Desktop\Backend\Web-Api\GymApi\GymApi\obj\Debug\net10.0\GymApi.csproj.AssemblyReference.cache
+C:\Users\zelenkar\Desktop\Backend\Web-Api\GymApi\GymApi\obj\Debug\net10.0\rpswa.dswa.cache.json
+C:\Users\zelenkar\Desktop\Backend\Web-Api\GymApi\GymApi\obj\Debug\net10.0\GymApi.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\zelenkar\Desktop\Backend\Web-Api\GymApi\GymApi\obj\Debug\net10.0\GymApi.AssemblyInfoInputs.cache
+C:\Users\zelenkar\Desktop\Backend\Web-Api\GymApi\GymApi\obj\Debug\net10.0\GymApi.AssemblyInfo.cs
+C:\Users\zelenkar\Desktop\Backend\Web-Api\GymApi\GymApi\obj\Debug\net10.0\GymApi.csproj.CoreCompileInputs.cache
+C:\Users\zelenkar\Desktop\Backend\Web-Api\GymApi\GymApi\obj\Debug\net10.0\GymApi.MvcApplicationPartsAssemblyInfo.cs
+C:\Users\zelenkar\Desktop\Backend\Web-Api\GymApi\GymApi\obj\Debug\net10.0\GymApi.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\zelenkar\Desktop\Backend\Web-Api\GymApi\GymApi\obj\Debug\net10.0\GymApi.sourcelink.json

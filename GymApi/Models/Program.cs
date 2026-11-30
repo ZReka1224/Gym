@@ -11,7 +11,7 @@ namespace GymApi
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-            builder.Services.AddDbContext<GymdbContext>(options =>
+            builder.Services.AddDbContext<GymDbContext>(options =>
                 options.UseMySQL(builder.Configuration.GetConnectionString("Mysql")!)
             );
 
