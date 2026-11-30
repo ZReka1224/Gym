@@ -10,14 +10,15 @@ namespace GymApi.Models
         {
             var builder = WebApplication.CreateBuilder(args);
 
-           
-            builder.Services.AddDbContext<GymDbContext> (options =>
-                options.UseMySQL(builder.Configuration.GetConnectionString("Mysql")!)
-            );
 
             builder.Services.AddControllers();
            
             builder.Services.AddOpenApi();
+
+            builder.Services.AddDbContext<GymdbContext>(options =>
+
+              options.UseMySQL(builder.Configuration.GetConnectionString("Mysql")!)
+         );
 
             var app = builder.Build();
 

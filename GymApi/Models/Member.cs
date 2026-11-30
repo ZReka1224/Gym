@@ -1,16 +1,21 @@
-﻿using MySqlX.XDevAPI;
-using System.Text.Json.Serialization;
+﻿using System;
+using System.Collections.Generic;
 
-namespace GymApi.Models
+namespace GymApi.Models;
+
+public partial class Member
 {
-    public class Member
-    {
-        public Guid Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public string Email { get; set; } = string.Empty;
-        public DateTime CreatedAt { get; set; }
+    public Guid Id { get; set; }
 
-        [JsonIgnore]
-        public ICollection<Lesson> Lessons { get; set; } = new List<Lesson>();
-    }
+    public string Name { get; set; } = null!;
+
+    public string Email { get; set; } = null!;
+
+    public string City { get; set; } = null!;
+
+    public int BirthYear { get; set; }
+
+    public DateTime? RegTime { get; set; }
+
+    public virtual ICollection<Lesson> Lessons { get; set; } = new List<Lesson>();
 }
