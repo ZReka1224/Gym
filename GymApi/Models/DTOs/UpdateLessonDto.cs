@@ -2,9 +2,9 @@
 {
     public class UpdateLessonDto
     {
-        public string Title { get; set; } = string.Empty;
-        public string TrainerName { get; set; } = string.Empty;
-        public DateTime StartTime { get; set; }
-        public int MaxCapacity { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Trainer { get; set; } = string.Empty;
+        public int DurationMinutes { get; set; }
+        public int Level { get; set; }
     }
 }

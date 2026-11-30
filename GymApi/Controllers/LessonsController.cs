@@ -5,141 +5,173 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GymApi.Controllers
 {
-
     [ApiController]
     [Route("api/[controller]")]
     public class LessonsController : ControllerBase
     {
-        private readonly GymDbContext _context;
+        private readonly GymdbContext _context;
 
-        public LessonsController(GymDbContext context)
+        public LessonsController(GymdbContext context)
         {
             _context = context;
         }
 
-       
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Lesson>>> GetLessons()
+        public async Task<IActionResult> GetAll()
         {
-            var lessons = await _context.Lessons
-                .Include(l => l.Members)
-                .ToListAsync();
-            return Ok(lessons);
+            try
+            {
+                var lessons = await _context.Lessons.ToListAsync();
+                return StatusCode(200, new { message = "Sikeres lekérdezés.", result = lessons });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(400, new { message = $"Hiba történt: {ex.Message}", result = (object?)null });
+            }
         }
 
-       
         [HttpGet("{id:guid}")]
-        public async Task<ActionResult<Lesson>> GetLesson(Guid id)
+        public async Task<IActionResult> GetById(Guid id)
         {
-            var lesson = await _context.Lessons
-                .Include(l => l.Members)
-                .FirstOrDefaultAsync(l => l.Id == id);
+            try
+            {
+                var lesson = await _context.Lessons.FirstOrDefaultAsync(l => l.Id == id);
+                if (lesson == null)
+                    return StatusCode(404, new { message = "A keresett óra nem található.", result = (object?)null });
 
-            if (lesson == null)
-                return NotFound("Az óra nem található.");
-
-            return Ok(lesson);
+                return StatusCode(200, new { message = "Sikeres lekérdezés.", result = lesson });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(400, new { message = $"Hiba történt: {ex.Message}", result = (object?)null });
+            }
         }
-
 
         [HttpPost]
-        public async Task<ActionResult<Lesson>> CreateLesson(NewLessonDto dto)
+        public async Task<IActionResult> Create([FromBody] NewLessonDto dto)
         {
-            var lesson = new Lesson
+            try
             {
-                Id = Guid.NewGuid(),
-                Title = dto.Title,
-                TrainerName = dto.TrainerName,
-                StartTime = dto.StartTime,
-                MaxCapacity = dto.MaxCapacity,
-                CreatedAt = DateTime.Now
-            };
+                var lesson = new Lesson
+                {
+                    Id = Guid.NewGuid(),
+                    Name = dto.Name,
+                    Trainer = dto.Trainer,
+                    DurationMinutes = dto.DurationMinutes,
+                    Level = dto.Level,
+                    RegTime = DateTime.Now
+                };
 
-            _context.Lessons.Add(lesson);
-            await _context.SaveChangesAsync();
+                await _context.Lessons.AddAsync(lesson);
+                await _context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetLesson), new { id = lesson.Id }, lesson);
+                return StatusCode(201, new { message = "Az óra sikeresen létrejött.", result = lesson });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(400, new { message = $"Hiba történt a létrehozás során: {ex.Message}", result = (object?)null });
+            }
         }
-
 
         [HttpPut("{id:guid}")]
-        public async Task<IActionResult> UpdateLesson(Guid id, UpdateLessonDto dto)
+        public async Task<IActionResult> Update(Guid id, [FromBody] UpdateLessonDto dto)
         {
-            var lesson = await _context.Lessons.FindAsync(id);
-            if (lesson == null)
-                return NotFound("Az óra nem található.");
+            try
+            {
+                var lesson = await _context.Lessons.FirstOrDefaultAsync(l => l.Id == id);
+                if (lesson == null)
+                    return StatusCode(404, new { message = "A módosítandó óra nem található.", result = (object?)null });
 
-            lesson.Title = dto.Title;
-            lesson.TrainerName = dto.TrainerName;
-            lesson.StartTime = dto.StartTime;
-            lesson.MaxCapacity = dto.MaxCapacity;
+                lesson.Name = dto.Name;
+                lesson.Trainer = dto.Trainer;
+                lesson.DurationMinutes = dto.DurationMinutes;
+                lesson.Level = dto.Level;
 
-            await _context.SaveChangesAsync();
-            return NoContent();
+                await _context.SaveChangesAsync();
+
+                return StatusCode(200, new { message = "Az óra sikeresen módosítva.", result = lesson });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(400, new { message = $"Hiba történt a módosítás során: {ex.Message}", result = (object?)null });
+            }
         }
-
 
         [HttpDelete("{id:guid}")]
-        public async Task<IActionResult> DeleteLesson(Guid id)
+        public async Task<IActionResult> Delete(Guid id)
         {
-            var lesson = await _context.Lessons.FindAsync(id);
-            if (lesson == null)
-                return NotFound("Az óra nem található.");
+            try
+            {
+                var lesson = await _context.Lessons.FirstOrDefaultAsync(l => l.Id == id);
+                if (lesson == null)
+                    return StatusCode(404, new { message = "A törlendő óra nem található.", result = (object?)null });
 
-            _context.Lessons.Remove(lesson);
-            await _context.SaveChangesAsync();
-            return NoContent();
+                _context.Lessons.Remove(lesson);
+                await _context.SaveChangesAsync();
+
+                return StatusCode(200, new { message = "Az óra sikeresen törölve.", result = lesson });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(400, new { message = $"Hiba történt a törlés során: {ex.Message}", result = (object?)null });
+            }
         }
-
-       
 
         [HttpPost("{lessonId:guid}/members/{memberId:guid}")]
         public async Task<IActionResult> EnrollMember(Guid lessonId, Guid memberId)
         {
-            var lesson = await _context.Lessons
-                .Include(l => l.Members)
-                .FirstOrDefaultAsync(l => l.Id == lessonId);
+            try
+            {
+                var lesson = await _context.Lessons
+                    .Include(l => l.Members)
+                    .FirstOrDefaultAsync(l => l.Id == lessonId);
 
-            if (lesson == null)
-                return NotFound("Az óra nem található.");
+                if (lesson == null)
+                    return StatusCode(404, new { message = "A megadott óra nem található.", result = (object?)null });
 
-            var member = await _context.Members.FindAsync(memberId);
-            if (member == null)
-                return NotFound("A tag nem található.");
+                var member = await _context.Members.FirstOrDefaultAsync(m => m.Id == memberId);
+                if (member == null)
+                    return StatusCode(404, new { message = "A megadott tag nem található.", result = (object?)null });
 
-            if (lesson.Members.Any(m => m.Id == memberId))
-                return BadRequest("A tag már jelentkezett erre az órára.");
+                if (lesson.Members.Any(m => m.Id == memberId))
+                    return StatusCode(409, new { message = "A tag már jelentkezett erre az órára.", result = (object?)null });
 
-            if (lesson.Members.Count >= lesson.MaxCapacity)
-                return BadRequest("Az óra megtelt.");
+                lesson.Members.Add(member);
+                await _context.SaveChangesAsync();
 
-            lesson.Members.Add(member);
-            await _context.SaveChangesAsync();
-
-            return Ok("Sikeres jelentkezés az órára.");
+                return StatusCode(201, new { message = "A tag sikeresen jelentkezett az órára.", result = new { lessonId, memberId } });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(400, new { message = $"Hiba történt a jelentkezés során: {ex.Message}", result = (object?)null });
+            }
         }
-
-
 
         [HttpDelete("{lessonId:guid}/members/{memberId:guid}")]
-        public async Task<IActionResult> RemoveMember(Guid lessonId, Guid memberId)
+        public async Task<IActionResult> UnenrollMember(Guid lessonId, Guid memberId)
         {
-            var lesson = await _context.Lessons
-                .Include(l => l.Members)
-                .FirstOrDefaultAsync(l => l.Id == lessonId);
+            try
+            {
+                var lesson = await _context.Lessons
+                    .Include(l => l.Members)
+                    .FirstOrDefaultAsync(l => l.Id == lessonId);
 
-            if (lesson == null)
-                return NotFound("Az óra nem található.");
+                if (lesson == null)
+                    return StatusCode(404, new { message = "A megadott óra nem található.", result = (object?)null });
 
-            var member = lesson.Members.FirstOrDefault(m => m.Id == memberId);
-            if (member == null)
-                return NotFound("A tag nincs feliratkozva erre az órára.");
+                var member = lesson.Members.FirstOrDefault(m => m.Id == memberId);
+                if (member == null)
+                    return StatusCode(404, new { message = "A tag nem szerepel ezen az órán.", result = (object?)null });
 
-            lesson.Members.Remove(member);
-            await _context.SaveChangesAsync();
+                lesson.Members.Remove(member);
+                await _context.SaveChangesAsync();
 
-            return Ok("Sikeres lejelentkezés az óráról.");
+                return StatusCode(200, new { message = "A tag sikeresen lejelentkezett az óráról.", result = new { lessonId, memberId } });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(400, new { message = $"Hiba történt a lejelentkezés során: {ex.Message}", result = (object?)null });
+            }
         }
     }
-
 }
